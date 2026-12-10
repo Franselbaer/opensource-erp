@@ -106,6 +106,7 @@ dev/carparts-cat-docs/
 # Gemeinsame Dateien (.claude/settings.json, commands, skills, agents, hooks,
 # .mcp.json) werden bewusst NICHT ausgeschlossen — darüber teilt das Team sie.
 .claude/settings.local.json
+.claude/projects/
 CLAUDE.local.md
 
 # Bootstrap-Vorlage des Fahrzeugscheinscanners enthaelt Kundendaten (Fahrzeug 7947) — nur die anonyme Median-Vorlage wird versioniert
