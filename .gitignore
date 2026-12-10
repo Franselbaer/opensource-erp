@@ -86,11 +86,12 @@ backend/composer.phar
 dev/.carparts-creds
 dev/carparts-cat-docs/
 
-#Github Verzeichnis ausschließen — Ausnahme: CLA-Workflow und Unterschriftendatei
+#Github Verzeichnis ausschließen — Ausnahme: CLA- und Dokumentations-Workflow sowie Unterschriftendatei
 .github/*
 !.github/workflows/
 .github/workflows/*
 !.github/workflows/cla.yml
+!.github/workflows/docs.yml
 !.github/cla-signatures.json
 
 # Persönliche Shell- und Git-Dateien gehören nie ins Projekt
@@ -123,3 +124,8 @@ promotion/screenshots/
 # Kamera-Dienst: aus yolov8n.pt erzeugtes OpenVINO-Modell und Treiber-Meldungen
 backend/services/camera-monitor/yolov8n_openvino_model/
 backend/services/camera-monitor/kernel.errors.txt
+
+# Erzeugte Dokumentation (tools/gen-docs.mjs, wird in der Pipeline gebaut)
+/docs/README.md
+/docs/api/
+/docs/frontend/

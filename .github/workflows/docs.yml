@@ -1,0 +1,57 @@
+# Baut die Dokumentation aus dem Quelltext (tools/gen-docs.mjs) und legt sie als Artefakt ab.
+#
+# Wird bei jedem neuen Versions-Tag (v*) ausgeführt, von Hand (workflow_dispatch) und bei Pull
+# Requests, die den Generator oder seine Quellen ändern (dort als Probelauf: es muss durchlaufen).
+# Die erzeugten Dateien (docs/README.md, docs/api/, docs/frontend/) stehen nicht im Repository.
+# Wohin das Ergebnis eines Tags veröffentlicht wird, ist noch offen; bis dahin liegt es als
+# Artefakt des Laufs vor.
+name: Dokumentation
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/gen-docs.mjs
+      - .github/workflows/docs.yml
+      - docs/**
+      - backend/api/**
+      - src/**/*.vue
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Dokumentation bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '26'
+      - name: Dokumentation erzeugen
+        run: |
+          node tools/gen-docs.mjs | tee "$RUNNER_TEMP/docs-summary.txt"
+          {
+            echo "### Dokumentation ${GITHUB_REF_NAME}"
+            echo
+            cat "$RUNNER_TEMP/docs-summary.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Prüfen, dass die Einstiegsseiten da sind
+        run: |
+          for f in docs/README.md docs/api/README.md docs/frontend/README.md docs/architektur.md; do
+            test -s "$f" || { echo "fehlt: $f"; exit 1; }
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: docs-${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('lauf-{0}', github.run_number) }}
+          path: docs
+          retention-days: 90
+          if-no-files-found: error
