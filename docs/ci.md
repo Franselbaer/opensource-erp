@@ -5,6 +5,14 @@ OSERP zusammengebaut werden kann, hochfährt und sich ein Administrator anmelden
 Sie läuft komplett auf GitHub-Runnern, lokal braucht es dafür weder Node, PHP,
 PostgreSQL noch Docker.
 
+## Reine Doku-Änderungen überspringen
+
+Der Job `changes` prüft, welche Dateien sich gegenüber dem Stand vor dem Push oder PR geändert haben. Sind es
+nur Markdown-Dateien, `docs/`, `promotion/`, `.claude/`, `.vscode/`, `_actest/`, `LICENSE` oder `.gitignore`,
+werden Frontend, Backend, Rauchtest und Docker-Image übersprungen. Für den Branch-Schutz gelten übersprungene
+Jobs als bestanden, die Pull Requests lassen sich also trotzdem mergen. Der Workflow selbst wird nicht per
+Pfadfilter abgeschaltet, sonst blieben die Pflicht-Checks offen. Tags und manuelle Läufe bauen immer alles.
+
 ## Jobs
 
 | Job | Was geprüft wird |

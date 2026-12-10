@@ -1,6 +1,7 @@
 # Grundgerüst-Pipeline: baut OSERP zusammen, fährt es hoch und prüft, dass es läuft.
 #
 # Jobs:
+#   changes       entscheidet, ob die folgenden Jobs nötig sind (nicht bei reinen Doku-Änderungen)
 #   frontend      npm ci, Routen-Prüfung, Vite-Build (dist/ geht als Artefakt weiter)
 #   backend       PHP-Syntax und Dangling-Requires der API (tools/check-api-health.php)
 #   smoke         frische PostgreSQL 16, Einrichtung mit tools/oserp-setup.php, Start des
@@ -31,8 +32,51 @@ env:
   PHP_EXTENSIONS: gd, pgsql, pdo_pgsql, mbstring, xml, curl, intl, zip
 
 jobs:
+  # Entscheidet, ob sich etwas geändert hat, das die schweren Jobs braucht. Bei reinen Änderungen
+  # an Dokumentation und Aufräumarbeiten (Markdown, docs/, Lizenz, .gitignore, Editor- und
+  # Werbematerial) werden sie übersprungen. Ein übersprungener Job gilt für den Branch-Schutz
+  # als bestanden; den Workflow selbst per Pfadfilter auszuschalten würde die Pflicht-Checks
+  # für immer offen lassen. Tags und manuelle Läufe bauen immer alles.
+  changes:
+    name: Änderungen prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Geänderte Dateien auswerten
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          code=true
+          base=""
+          if [ "$REF_TYPE" != "tag" ]; then
+            if [ "$EVENT" = "pull_request" ]; then base="$PR_BASE"; fi
+            if [ "$EVENT" = "push" ]; then base="$PUSH_BEFORE"; fi
+          fi
+          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git diff --name-only "$base" "$HEAD_SHA" > "$RUNNER_TEMP/geaendert.txt"
+            echo "Geänderte Dateien:"; cat "$RUNNER_TEMP/geaendert.txt"
+            # Nur Dateien, die keine der übersprungenen Arten sind, zählen als Code
+            if ! grep -q -v -E '^(docs/|promotion/|\.claude/|\.vscode/|_actest/|LICENSE$|\.gitignore$)|\.md$' "$RUNNER_TEMP/geaendert.txt"; then
+              code=false
+            fi
+          fi
+          echo "Schwere Jobs nötig: $code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   frontend:
     name: Frontend bauen
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -63,6 +107,8 @@ jobs:
 
   backend:
     name: Backend prüfen
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -79,7 +125,8 @@ jobs:
   smoke:
     name: Hochfahren und Rauchtest
     runs-on: ubuntu-latest
-    needs: [frontend, backend]
+    needs: [changes, frontend, backend]
+    if: needs.changes.outputs.code == 'true'
     timeout-minutes: 15
     services:
       postgres:
@@ -131,6 +178,8 @@ jobs:
 
   docker-image:
     name: Docker-Image bauen
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
