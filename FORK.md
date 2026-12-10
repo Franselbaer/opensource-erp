@@ -11,7 +11,7 @@ Seitdem wurden in diesem Fork unter anderem geändert (Einzelheiten stehen in de
 
 - Pipeline für Bauen, Hochfahren, Rauchtest und Docker-Image (`.github/workflows/ci.yml`, `ci/`)
 - `docker/web/Dockerfile` nach Änderungshäufigkeit der Schichten geordnet, `.dockerignore` angepasst
-- Repository aufgeräumt: Datensicherung unter `log/`, Backup-Datei der Compose-Datei, `.claude/projects/`, `_actest/`, `.vscode/` entfernt, `.gitignore` ergänzt
+- Repository aufgeräumt: Datensicherung unter `log/`, Backup-Datei der Compose-Datei, `.claude/projects/`, `_actest/`, `.vscode/` und `promotion/` (Werbetexte, Logos, Skripte für ein Demo-Video) entfernt, `.gitignore` ergänzt
 - Dokumentations-Generator `tools/gen-docs.mjs` (die erzeugten Seiten entstehen in der Pipeline), `docs/architektur.md`, `docs/ci.md`
 - CLA-Job der Pipeline läuft nur im Original-Repository
 - Dieser Hinweis und `docs/arbeitsweise.md`
@@ -44,7 +44,7 @@ Einige Dateien stammen aus dem Original und sind dort nicht in `docs/drittkompon
 - `dev/Datev/*.pdf` (DATEV-Kontenrahmen SKR03 und SKR04)
 - `backend/upstall/lxcars/company_data/kba_lxcars.csv` (Daten des Kraftfahrt-Bundesamts)
 - `backend/upstall/crm/company_data/zipcode_location_oserp.csv`
-- `docs/features/FinTS-Produktregistrierung_V1.0.4.pdf` und `promotion/FinTS-Produktregistrierung_V1.0.4.pdf`
-- Briefköpfe und Logos unter `backend/templates-default/` und `promotion/`
+- `docs/features/FinTS-Produktregistrierung_V1.0.4.pdf`
+- Briefköpfe und Logos unter `backend/templates-default/`
 
 Wer Rechte an einer dieser Dateien hat und ihre Weitergabe nicht wünscht, meldet sich bitte über ein Issue in diesem Repository; die Datei wird dann entfernt.
