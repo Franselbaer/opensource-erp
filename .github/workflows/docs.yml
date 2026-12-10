@@ -2,7 +2,8 @@
 #
 # Wird bei jedem neuen Versions-Tag (v*) ausgeführt, von Hand (workflow_dispatch) und bei Pull
 # Requests, die den Generator oder seine Quellen ändern (dort als Probelauf: es muss durchlaufen).
-# Die erzeugten Dateien (docs/README.md, docs/api/, docs/frontend/) stehen nicht im Repository.
+# Die Einstiegsseite docs/README.md steht im Repository und wird hier auf Aktualität geprüft;
+# die Referenz (docs/api/, docs/frontend/) entsteht nur hier und steht nicht im Repository.
 # Wohin das Ergebnis eines Tags veröffentlicht wird, ist noch offen; bis dahin liegt es als
 # Artefakt des Laufs vor.
 name: Dokumentation
@@ -36,9 +37,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '26'
+      - name: Einstiegsseite docs/README.md aktuell?
+        run: node tools/gen-docs.mjs --check
       - name: Dokumentation erzeugen
         run: |
-          node tools/gen-docs.mjs | tee "$RUNNER_TEMP/docs-summary.txt"
+          node tools/gen-docs.mjs --referenz | tee "$RUNNER_TEMP/docs-summary.txt"
           {
             echo "### Dokumentation ${GITHUB_REF_NAME}"
             echo
