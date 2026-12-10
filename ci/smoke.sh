@@ -37,9 +37,6 @@ pruefe "Frontend liefert die Startseite (div#app)" grep -q 'id="app"' <<<"$html"
 pruefe "Unbekannter Frontend-Pfad fällt auf index.html zurück" \
     bash -c "curl -fsS '$BASE/kunde/gibt-es-nicht' | grep -q 'id=\"app\"'"
 
-status="$(api /api/setup/ '{"action":"status"}')"
-pruefe "Setup-Zustand ist ready" jq -e '.success == true and .payload.stage == "ready"' <<<"$status"
-
 clients="$(api /api/ '{"action":"getClients"}')"
 pruefe "getClients liefert mindestens einen Mandanten" \
     jq -e '.success == true and (.payload.clients | length) >= 1' <<<"$clients"
@@ -48,6 +45,10 @@ client="$(jq -r '.payload.clients[0].code' <<<"$clients")"
 
 login="$(api /api/ "{\"action\":\"login\",\"username\":\"admin\",\"password\":\"admin\",\"client\":\"$client\"}")"
 pruefe "Login admin/admin am Mandanten $client" jq -e '.success == true' <<<"$login"
+
+# Nach abgeschlossener Einrichtung ist die Setup-Aktion nur noch mit Sitzung erreichbar
+status="$(api /api/setup/ '{"action":"status"}')"
+pruefe "Setup-Zustand ist ready" jq -e '.success == true and .payload.stage == "ready"' <<<"$status"
 
 restore="$(api /api/ '{"action":"restoreSession"}')"
 pruefe "Sitzung bleibt über das Cookie erhalten" jq -e '.success == true' <<<"$restore"

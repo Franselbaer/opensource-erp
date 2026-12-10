@@ -17,7 +17,7 @@ PostgreSQL noch Docker.
 ## Rauchtest (`ci/smoke.sh`)
 
 1. Die Startseite wird ausgeliefert (`div#app`), unbekannte Frontend-Pfade fallen auf `index.html` zurück.
-2. `setup/status` meldet `stage = ready`.
+2. Nach dem Login meldet `setup/status` `stage = ready` (vorher ist die Aktion nach der Einrichtung nicht mehr öffentlich).
 3. `getClients` liefert mindestens einen Mandanten.
 4. Login `admin`/`admin` am ersten Mandanten gelingt.
 5. `restoreSession` erkennt die Sitzung über das Cookie.
