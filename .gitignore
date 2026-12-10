@@ -40,6 +40,7 @@ backend/config/shop-signing.key.tmp
 
 # Docker
 docker/.env
+.env
 # Marker des Demo-Reset (nur die mtime zaehlt) — reiner Laufzeitzustand pro Server
 docker/.demo-last-reset
 docker/.demo-lock
