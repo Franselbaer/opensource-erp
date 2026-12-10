@@ -1,0 +1,136 @@
+# Grundgerüst-Pipeline: baut OSERP zusammen, fährt es hoch und prüft, dass es läuft.
+#
+# Jobs:
+#   frontend      npm ci, Routen-Prüfung, Vite-Build (dist/ geht als Artefakt weiter)
+#   backend       PHP-Syntax und Dangling-Requires der API (tools/check-api-health.php)
+#   smoke         frische PostgreSQL 16, Einrichtung mit tools/oserp-setup.php, Start des
+#                 Backends mit dem gebauten Frontend, Rauchtest (ci/smoke.sh)
+#   docker-image  baut das Produktions-Image (docker/web/Dockerfile), ohne es zu starten
+#
+# Alles läuft auf GitHub-Runnern, lokal ist nichts zu installieren. Der Stand der
+# Prüfungen steht in docs/ci.md.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '26'
+  PHP_VERSION: '8.3'
+  # Erweiterungen wie im Produktions-Image (docker/web/Dockerfile)
+  PHP_EXTENSIONS: gd, pgsql, pdo_pgsql, mbstring, xml, curl, intl, zip
+
+jobs:
+  frontend:
+    name: Frontend bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check:routes
+      - run: npm run build
+      - name: Build-Ergebnis prüfen
+        run: test -f dist/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
+          if-no-files-found: error
+
+  backend:
+    name: Backend prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+      - run: composer install --working-dir=backend --no-interaction --no-progress --prefer-dist
+      - run: php tools/check-api-health.php
+
+  smoke:
+    name: Hochfahren und Rauchtest
+    runs-on: ubuntu-latest
+    needs: [frontend, backend]
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Wegwerf-Datenbank im Runner, kein echtes Geheimnis
+          POSTGRES_PASSWORD: ci-postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+      - run: composer install --working-dir=backend --no-interaction --no-progress --prefer-dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: OSERP einrichten (Auth-Datenbank, Administrator, erste Firma)
+        run: |
+          php tools/oserp-setup.php \
+            --host 127.0.0.1 --port 5432 --user postgres --pass ci-postgres \
+            --auth-db oserp_auth --company "CI GmbH" --company-db ci_company --skr skr03
+      - name: Server starten
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t dist ci/router.php > "$RUNNER_TEMP/php-server.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/ && exit 0
+            sleep 1
+          done
+          echo "Server antwortet nicht"; cat "$RUNNER_TEMP/php-server.log"; exit 1
+      - name: Rauchtest
+        run: ci/smoke.sh
+      - name: Serverprotokoll bei Fehler
+        if: failure()
+        run: |
+          echo "--- php-server.log"; cat "$RUNNER_TEMP/php-server.log" || true
+          echo "--- backend/log"; ls -la backend/log 2>/dev/null || true
+          tail -n 50 backend/log/*.log 2>/dev/null || true
+
+  docker-image:
+    name: Docker-Image bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/web/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

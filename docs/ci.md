@@ -1,0 +1,40 @@
+# Continuous Integration (Grundgerüst)
+
+Die Pipeline `.github/workflows/ci.yml` prüft bei jedem Push und Pull Request, dass
+OSERP zusammengebaut werden kann, hochfährt und sich ein Administrator anmelden kann.
+Sie läuft komplett auf GitHub-Runnern, lokal braucht es dafür weder Node, PHP,
+PostgreSQL noch Docker.
+
+## Jobs
+
+| Job | Was geprüft wird |
+|---|---|
+| `frontend` | `npm ci`, `npm run check:routes`, `npm run build`; `dist/` geht als Artefakt an den Rauchtest |
+| `backend` | `composer install`, `php tools/check-api-health.php` (Syntax, fehlende Requires, Ausgabe vor `<?php`) |
+| `smoke` | frische PostgreSQL 16, Einrichtung mit `tools/oserp-setup.php` (Auth-Datenbank, Administrator, erste Firma), PHP-Server mit gebautem Frontend, danach `ci/smoke.sh` |
+| `docker-image` | baut `docker/web/Dockerfile`, startet das Image aber nicht |
+
+## Rauchtest (`ci/smoke.sh`)
+
+1. Die Startseite wird ausgeliefert (`div#app`), unbekannte Frontend-Pfade fallen auf `index.html` zurück.
+2. `setup/status` meldet `stage = ready`.
+3. `getClients` liefert mindestens einen Mandanten.
+4. Login `admin`/`admin` am ersten Mandanten gelingt.
+5. `restoreSession` erkennt die Sitzung über das Cookie.
+
+`ci/router.php` bildet für den PHP-Server nach, was Apache im Container tut: `/api` geht an
+`backend/api`, alles andere an `dist/`.
+
+## Grenzen
+
+- Der Rauchtest prüft das Grundgerüst, keine Fachlogik. Erweiterungen aus `backend/upstall/`
+  (CRM, lxcars, immo) werden noch nicht eingespielt.
+- Der SSE-Server (`backend/sse`) und die Hardware-Anbindungen (Scanner, Kamera, Telefon)
+  laufen nicht mit.
+- Die PostgreSQL-Instanz im Runner ist eine Wegwerf-Datenbank mit einem Kennwort, das nur
+  in der Pipeline steht.
+
+## Lokal ausführen
+
+Nicht vorgesehen. Wer die Pipeline ohne Push testen will, kann sie mit
+[act](https://github.com/nektos/act) starten (braucht Docker).
