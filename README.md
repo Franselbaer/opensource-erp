@@ -1,5 +1,7 @@
 # OSERP (OpensourceERP)
 
+> **Inoffizieller Fork** von [Ciatronical/opensource-erp](https://github.com/Ciatronical/opensource-erp) mit eigenen Änderungen. Lizenz unverändert AGPL-3.0 oder später. Herkunft, Änderungen und offene Punkte: [FORK.md](FORK.md). Arbeitsweise: [docs/arbeitsweise.md](docs/arbeitsweise.md).
+
 **Das moderne Web-ERP** — gebaut mit dem Ziel, ERP endlich so bedienbar zu machen, wie man es von modernen Webanwendungen erwartet. Läuft eigenständig (Setup-Assistent legt Auth-Datenbank, Administrator und Firmen an — siehe `docs/features/benutzerverwaltung.md`) und bleibt 100% kompatibel mit bestehenden kivitendo-Datenbanken.
 
 **Konzept: UX First**

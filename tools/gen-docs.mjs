@@ -564,6 +564,8 @@ function renderDocsReadme(modules, areas, features, guides) {
       ['Entwicklungsumgebung', ['dev/DEVELOPER.md']],
       ['Mitwirken, Richtlinien, CLA', ['CONTRIBUTING.md']],
       ['Pipeline und Rauchtest', ['docs/ci.md']],
+      ['Arbeitsweise und Branch-Modell', ['docs/arbeitsweise.md']],
+      ['Hinweis zum Fork, Lizenz und Herkunft', ['FORK.md']],
     ]
       .map(([thema, pfade]) => [thema, pfade.filter((p) => existsSync(join(ROOT, p)))])
       .filter(([, pfade]) => pfade.length)
