@@ -9,15 +9,15 @@ PostgreSQL noch Docker.
 
 | Job | Was geprüft wird |
 |---|---|
-| `frontend` | `npm ci`, `npm run check:routes`, `npm run build`; `dist/` geht als Artefakt an den Rauchtest |
+| `frontend` | `composer install` (das Vite-Plugin `api-health-check` braucht `backend/vendor`), `npm ci`, `npm run check:routes`, `npm run build`; `dist/` geht als Artefakt an den Rauchtest |
 | `backend` | `composer install`, `php tools/check-api-health.php` (Syntax, fehlende Requires, Ausgabe vor `<?php`) |
 | `smoke` | frische PostgreSQL 16, Einrichtung mit `tools/oserp-setup.php` (Auth-Datenbank, Administrator, erste Firma), PHP-Server mit gebautem Frontend, danach `ci/smoke.sh` |
-| `docker-image` | baut `docker/web/Dockerfile`, startet das Image aber nicht; Layer-Cache im Actions-Cache und als Registry-Cache auf GHCR (`ghcr.io/<repo>-buildcache:web`, nur bei Push, nicht bei Pull Requests). Die Image-Version ist der Git-Tag: `v1.2.3` ergibt `ghcr.io/<repo>/web:1.2.3`, gepusht wird nur bei einem Tag `v*` |
+| `docker-image` | baut `docker/web/Dockerfile`, startet das Image aber nicht; Layer-Cache im Actions-Cache und als Registry-Cache auf GHCR (`ghcr.io/<repo>-buildcache:web`, geschrieben nur vom Branch `local` und von Versions-Tags, gelesen von allen Läufen außer Pull Requests). Die Image-Version ist der Git-Tag: `v1.2.3` ergibt `ghcr.io/<repo>/web:1.2.3`, gepusht wird nur bei einem Tag `v*` |
 
 ## Rauchtest (`ci/smoke.sh`)
 
 1. Die Startseite wird ausgeliefert (`div#app`), unbekannte Frontend-Pfade fallen auf `index.html` zurück.
-2. `setup/status` meldet `stage = ready`.
+2. Nach dem Login meldet `setup/status` `stage = ready` (vorher ist die Aktion nach der Einrichtung nicht mehr öffentlich).
 3. `getClients` liefert mindestens einen Mandanten.
 4. Login `admin`/`admin` am ersten Mandanten gelingt.
 5. `restoreSession` erkennt die Sitzung über das Cookie.
@@ -38,3 +38,7 @@ PostgreSQL noch Docker.
 
 Nicht vorgesehen. Wer die Pipeline ohne Push testen will, kann sie mit
 [act](https://github.com/nektos/act) starten (braucht Docker).
+
+## Sicherheit
+
+Alle Actions sind auf feste Commit-SHAs gepinnt (Version im Kommentar). Aktualisieren geht manuell oder mit Dependabot.
