@@ -19,15 +19,19 @@ flowchart LR
 | `bug/<thema>` | Fehlerbehebung, Zweig von `dev` | – |
 | `sync/upstream-<datum>` | Übernahme neuer Änderungen aus dem Original, Zweig von `dev` | – |
 
-`main` und `dev` sind geschützt: Änderungen gehen nur per Pull Request, die Prüfungen `Backend prüfen`, `Frontend bauen`, `Hochfahren und Rauchtest` und `Docker-Image bauen` müssen grün sein, Force-Push und Löschen sind verboten, und die Regeln gelten auch für Administratoren.
+`main` und `dev` sind geschützt: Änderungen gehen nur per Pull Request, Force-Push und Löschen sind verboten, und die Regeln gelten auch für Administratoren.
+
+**Bis Version 0.1.0 sind die Pflicht-Prüfungen abgeschaltet.** Während der ersten großen Aufräumarbeiten darf ein Pull Request auch ohne grüne Pipeline gemergt werden (und `[skip ci]` in der Commit-Nachricht ist nutzbar). Die Pipeline läuft trotzdem bei jedem Push und Pull Request; das Ergebnis ist maßgeblich, nur nicht erzwungen. Nach `v0.1.0` werden `Backend prüfen`, `Frontend bauen`, `Hochfahren und Rauchtest` und `Docker-Image bauen` wieder als Pflicht gesetzt.
+
+Reine Änderungen an Dokumentation (Markdown, `docs/`, `LICENSE`, `.gitignore`, Editor-Ordner) überspringen die schweren Jobs der Pipeline von selbst, siehe [ci.md](ci.md).
 
 ## Ablauf einer Änderung
 
 1. Branch von `dev` anlegen: `feature/<thema>` oder `bug/<thema>`, ein Thema pro Branch.
 2. Kleine, in sich abgeschlossene Commits mit aussagekräftiger Nachricht. Vor dem Push `git diff --check` (keine Leerzeichen am Zeilenende).
 3. Branch pushen und einen Pull Request nach `dev` öffnen. Die Pipeline läuft automatisch.
-4. Sind alle vier Prüfungen grün, wird gemergt (Merge-Commit).
-5. Nach ein paar Runden auf `dev` geht ein Pull Request von `dev` nach `main`; wieder muss die Pipeline grün sein.
+4. Ist die Pipeline grün, wird gemergt (Merge-Commit). Bis `v0.1.0` ist das Pflicht nur dem Anspruch nach, danach wieder erzwungen.
+5. Nach ein paar Runden auf `dev` geht ein Pull Request von `dev` nach `main`; auch dort soll die Pipeline grün sein.
 6. Eine neue Version wird von Hand als Tag auf `main` gesetzt.
 
 Änderungen aus dem Original kommen über einen Branch `sync/upstream-<datum>`: Stand des Originals holen (`git fetch upstream`), nach `dev` mergen, Konflikte lösen, Pull Request nach `dev`.
