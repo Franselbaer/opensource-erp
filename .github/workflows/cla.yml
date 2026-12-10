@@ -23,6 +23,10 @@ permissions:
 
 jobs:
   cla:
+    # Nur im Original-Repository: In einem Fork gibt es keinen Grund, das CLA des Originals
+    # zu unterschreiben, und die Unterschriftendatei ließe sich nicht auf einen geschützten
+    # Branch schreiben.
+    if: github.repository == 'Ciatronical/opensource-erp'
     runs-on: ubuntu-latest
     steps:
       - name: CLA-Assistent
