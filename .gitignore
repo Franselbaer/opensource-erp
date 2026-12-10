@@ -130,6 +130,5 @@ backend/services/camera-monitor/kernel.errors.txt
 *.orig
 
 # Erzeugte Dokumentation (tools/gen-docs.mjs, wird in der Pipeline gebaut)
-/docs/README.md
 /docs/api/
 /docs/frontend/

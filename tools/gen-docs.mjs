@@ -13,9 +13,11 @@
 //                              beim Öffnen des Ordners docs/ automatisch an)
 //
 // Aufruf:
-//   node tools/gen-docs.mjs            schreibt die Dateien
-//   node tools/gen-docs.mjs --check    schreibt nichts, beendet sich mit 1, wenn die
-//                                      Dateien nicht zum Quelltext passen (für die CI)
+//   node tools/gen-docs.mjs                       schreibt docs/README.md (steht im Repository)
+//   node tools/gen-docs.mjs --referenz            schreibt zusätzlich docs/api/ und docs/frontend/
+//                                                 (Pipeline; diese Seiten stehen nicht im Repository)
+//   node tools/gen-docs.mjs [--referenz] --check  schreibt nichts, beendet sich mit 1, wenn die
+//                                                 Dateien nicht zum Quelltext passen (für die CI)
 //
 // Nicht von Hand ändern: die erzeugten Dateien tragen im Kopf einen Hinweis.
 // Quellen der Texte sind die Kommentare im Code, bei den Features das Front Matter
@@ -29,6 +31,9 @@ const API_DIR = join(ROOT, 'backend', 'api')
 const SRC_DIR = join(ROOT, 'src')
 const DOCS_DIR = join(ROOT, 'docs')
 const CHECK = process.argv.includes('--check')
+// Mit --referenz entstehen zusätzlich die Referenzseiten docs/api/ und docs/frontend/ (Pipeline);
+// ohne die Option nur die Einstiegsseite docs/README.md, die im Repository steht.
+const REFERENZ = process.argv.includes('--referenz')
 
 const HEADER = '<!-- GENERIERT von tools/gen-docs.mjs — nicht von Hand ändern. Änderungen gehören in die Kommentare des Quelltexts. -->\n\n'
 
@@ -538,7 +543,7 @@ function renderDocsReadme(modules, areas, features, guides) {
   const out = [HEADER + '# OSERP – Dokumentation', '']
   out.push(
     'OSERP (OpensourceERP) ist ein Web-ERP mit Vue-3-Frontend, PHP-8-Backend und PostgreSQL 16. ' +
-      'Diese Seite ist der Einstieg in die Dokumentation. Die Referenzseiten für API und Frontend entstehen aus den Kommentaren im Quelltext (`node tools/gen-docs.mjs`), ' +
+      'Diese Seite ist der Einstieg in die Dokumentation. Die Referenzseiten für API und Frontend entstehen aus den Kommentaren im Quelltext (`node tools/gen-docs.mjs --referenz`), ' +
       'die Feature-Beschreibungen sind von Hand geschrieben.',
     '',
     '## Überblick',
@@ -579,6 +584,13 @@ function renderDocsReadme(modules, areas, features, guides) {
   }
 
   out.push('## Referenz', '')
+  if (!REFERENZ) {
+    out.push(
+      'Die Referenz zu API und Frontend wird beim Taggen einer Version in der Pipeline erzeugt (Artefakt `docs-<Tag>` des Workflows „Dokumentation“) und steht nicht im Repository. ' +
+        'Lokal entsteht sie mit `node tools/gen-docs.mjs --referenz`.',
+      '',
+    )
+  }
   out.push('| Bereich | Umfang | mit Beschreibung |', '|---|---|--:|')
   out.push(`| [Backend-API](api/README.md) | ${modules.length} Module, ${apiTotal} Funktionen | ${percent(apiDoc, apiTotal)} |`)
   out.push(`| [Frontend](frontend/README.md) | ${areas.size} Bereiche, ${vue.length} Komponenten und Ansichten | ${percent(vueDoc, vue.length)} |`)
@@ -619,7 +631,9 @@ function renderDocsReadme(modules, areas, features, guides) {
   const thinVue = [...areas.entries()].filter(([, c]) => c.length >= 5 && c.filter((x) => x.description).length / c.length < 0.6)
   if (thinVue.length) out.push(`- Frontend-Bereiche mit weniger als 60 % beschriebenen Dateien: ${thinVue.map(([n, c]) => `[${n}](frontend/${n}.md) (${percent(c.filter((x) => x.description).length, c.length)})`).join(', ')}`)
   out.push('')
-  return out.join('\n')
+  const md = out.join('\n')
+  // Ohne Referenzseiten würden Links auf docs/api/ und docs/frontend/ ins Leere führen
+  return REFERENZ ? md : md.replace(/\[([^\]]+)\]\((?:api|frontend)\/[^)]*\)/g, '$1')
 }
 
 // ---------------------------------------------------------------------------
@@ -630,16 +644,19 @@ function build() {
   const files = new Map()
   const modules = collectApi()
   const areas = collectVue()
-  files.set('docs/api/README.md', renderApiIndex(modules))
-  for (const m of modules) files.set(`docs/api/${fileName(m.name)}.md`, renderApiModule(m))
-  files.set('docs/frontend/README.md', renderVueIndex(areas))
-  for (const [name, comps] of areas) files.set(`docs/frontend/${name}.md`, renderVueArea(name, comps))
+  if (REFERENZ) {
+    files.set('docs/api/README.md', renderApiIndex(modules))
+    for (const m of modules) files.set(`docs/api/${fileName(m.name)}.md`, renderApiModule(m))
+    files.set('docs/frontend/README.md', renderVueIndex(areas))
+    for (const [name, comps] of areas) files.set(`docs/frontend/${name}.md`, renderVueArea(name, comps))
+  }
   files.set('docs/README.md', renderDocsReadme(modules, areas, collectFeatures(), collectGuides()))
   return { files, modules, areas }
 }
 
 function existingGenerated() {
   const found = []
+  if (!REFERENZ) return found
   for (const dir of ['api', 'frontend']) {
     const d = join(DOCS_DIR, dir)
     if (existsSync(d)) for (const f of readdirSync(d)) if (f.endsWith('.md')) found.push(`docs/${dir}/${f}`)
