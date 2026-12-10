@@ -16,8 +16,7 @@ dist-ssr
 *.local
 
 # Editor directories and files
-.vscode/*
-!.vscode/extensions.json
+.vscode/
 .idea
 .DS_Store
 *.suo
@@ -41,6 +40,7 @@ backend/config/shop-signing.key.tmp
 
 # Docker
 docker/.env
+.env
 # Marker des Demo-Reset (nur die mtime zaehlt) — reiner Laufzeitzustand pro Server
 docker/.demo-last-reset
 docker/.demo-lock
@@ -107,6 +107,7 @@ dev/carparts-cat-docs/
 # Gemeinsame Dateien (.claude/settings.json, commands, skills, agents, hooks,
 # .mcp.json) werden bewusst NICHT ausgeschlossen — darüber teilt das Team sie.
 .claude/settings.local.json
+.claude/projects/
 CLAUDE.local.md
 
 # Bootstrap-Vorlage des Fahrzeugscheinscanners enthaelt Kundendaten (Fahrzeug 7947) — nur die anonyme Median-Vorlage wird versioniert
@@ -124,3 +125,11 @@ promotion/screenshots/
 # Kamera-Dienst: aus yolov8n.pt erzeugtes OpenVINO-Modell und Treiber-Meldungen
 backend/services/camera-monitor/yolov8n_openvino_model/
 backend/services/camera-monitor/kernel.errors.txt
+
+# Laufzeit-Protokolle und Daten-Sicherungen im Wurzelverzeichnis (enthielten Kundendaten)
+/log/
+
+# Sicherungskopien von Hand
+*.bak
+*.bak.*
+*.orig
