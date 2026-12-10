@@ -126,3 +126,8 @@ backend/services/camera-monitor/kernel.errors.txt
 
 # Laufzeit-Protokolle und Daten-Sicherungen im Wurzelverzeichnis (enthielten Kundendaten)
 /log/
+
+# Sicherungskopien von Hand
+*.bak
+*.bak.*
+*.orig
