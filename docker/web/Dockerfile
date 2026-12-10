@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # ============================================
 # Stage 1: Vue.js Frontend bauen
 # ============================================
@@ -74,7 +75,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends gnupg \
 # meist als WebP vor) und wandelt Bilder um — ohne WebP-Unterstützung
 # entstünde kein einziges Vorschaubild.
 RUN docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
-    && docker-php-ext-install \
+    && docker-php-ext-install -j"$(nproc)" \
     gd \
     pgsql \
     pdo_pgsql \
@@ -89,49 +90,56 @@ RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*
 
-# Apache-Module aktivieren (einmalig beim Build)
-RUN a2enmod rewrite proxy_fcgi proxy proxy_http ssl headers env
-
-# Apache-Sites konfigurieren
-RUN a2dissite 000-default
-COPY docker/web/apache-http.conf /etc/apache2/sites-available/oserp-http.conf
-COPY docker/web/apache-ssl.conf /etc/apache2/sites-available/oserp-ssl.conf
-RUN a2ensite oserp-http
-# oserp-ssl wird vom Entrypoint aktiviert wenn Zertifikat vorhanden
-
-# PHP-Konfiguration
-COPY docker/web/php.ini /usr/local/etc/php/conf.d/oserp.ini
-
-WORKDIR /var/www/html
+# Apache-Module aktivieren und Standard-Site abschalten (einmalig beim Build)
+RUN a2enmod rewrite proxy_fcgi proxy proxy_http ssl headers env \
+    && a2dissite 000-default
 
 # Composer aus offiziellem Image
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-# Backend kopieren (settings.ini ist im .dockerignore ausgeschlossen)
+# --- Ab hier Dateien aus dem Repository: erst was sich selten ändert, zuletzt der
+# --- Code. So bleiben die schweren Schichten oben und die Abhängigkeiten im Cache,
+# --- wenn nur Quelltext geändert wurde.
+
+# Apache-Sites und PHP-Konfiguration (oserp-ssl wird vom Entrypoint aktiviert,
+# wenn ein Zertifikat vorhanden ist)
+COPY docker/web/apache-http.conf /etc/apache2/sites-available/oserp-http.conf
+COPY docker/web/apache-ssl.conf /etc/apache2/sites-available/oserp-ssl.conf
+COPY docker/web/php.ini /usr/local/etc/php/conf.d/oserp.ini
+RUN a2ensite oserp-http
+
+# Entrypoint
+COPY --chmod=755 docker/web/entrypoint.sh /entrypoint.sh
+
+WORKDIR /var/www/html
+
+# Lizenz und Lizenzhinweise der Drittkomponenten (Pflicht bei Weitergabe)
+COPY LICENSE THIRD_PARTY_LICENSES.md ./
+
+# PHP-Abhaengigkeiten: nur composer.json/.lock kopieren, damit die Installation im Cache
+# bleibt, solange sich die Abhängigkeiten nicht ändern. Der Autoloader entsteht unten,
+# nachdem der Code da ist.
+COPY backend/composer.json backend/composer.lock ./backend/
+RUN cd backend && composer install --no-dev --no-interaction --no-progress --no-autoloader --no-scripts
+
+# SSE-Server Dependencies (ebenfalls nur über package*.json vom Code getrennt)
+COPY backend/sse/package.json backend/sse/package-lock.json ./backend/sse/
+RUN cd backend/sse && npm ci --omit=dev
+
+# Backend kopieren (settings.ini, vendor und node_modules sind im .dockerignore ausgeschlossen)
 COPY backend/ ./backend/
 
 # Schema-Update von der Kommandozeile — braucht ./scripts/docker.sh demo-reseed
 COPY tools/oserp-upstall.php ./tools/
 
-# Lizenz und Lizenzhinweise der Drittkomponenten (Pflicht bei Weitergabe)
-COPY LICENSE THIRD_PARTY_LICENSES.md ./
-
-# PHP-Abhaengigkeiten installieren (vendor/autoload.php erzeugen)
-RUN cd backend && composer install --no-dev --no-interaction --no-progress --optimize-autoloader
-
-# Frontend aus Build-Stage kopieren
-COPY --from=builder /build/dist/ ./dist/
-
-# SSE-Server Dependencies
-RUN cd backend/sse && npm ci --omit=dev
-
-# Verzeichnisse erstellen
-RUN mkdir -p backend/log backend/data backend/backups /var/www/certbot /etc/ssl/oserp \
+# Autoloader erzeugen (vendor/autoload.php), Laufzeit-Verzeichnisse anlegen
+RUN cd backend && composer dump-autoload --no-dev --optimize \
+    && cd .. \
+    && mkdir -p backend/log backend/data backend/backups /var/www/certbot /etc/ssl/oserp \
     && chown -R www-data:www-data backend/log backend/data backend/backups
 
-# Entrypoint
-COPY docker/web/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+# Frontend aus Build-Stage kopieren (ändert sich am häufigsten, deshalb ganz zuletzt)
+COPY --from=builder /build/dist/ ./dist/
 
 EXPOSE 80 443
 
