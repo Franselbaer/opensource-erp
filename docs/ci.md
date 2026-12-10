@@ -12,7 +12,7 @@ PostgreSQL noch Docker.
 | `frontend` | `npm ci`, `npm run check:routes`, `npm run build`; `dist/` geht als Artefakt an den Rauchtest |
 | `backend` | `composer install`, `php tools/check-api-health.php` (Syntax, fehlende Requires, Ausgabe vor `<?php`) |
 | `smoke` | frische PostgreSQL 16, Einrichtung mit `tools/oserp-setup.php` (Auth-Datenbank, Administrator, erste Firma), PHP-Server mit gebautem Frontend, danach `ci/smoke.sh` |
-| `docker-image` | baut `docker/web/Dockerfile`, startet das Image aber nicht |
+| `docker-image` | baut `docker/web/Dockerfile`, startet das Image aber nicht; Layer-Cache im Actions-Cache und als Registry-Cache auf GHCR (`ghcr.io/<repo>-buildcache:web`, nur bei Push, nicht bei Pull Requests) |
 
 ## Rauchtest (`ci/smoke.sh`)
 

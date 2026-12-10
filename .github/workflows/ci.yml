@@ -5,7 +5,8 @@
 #   backend       PHP-Syntax und Dangling-Requires der API (tools/check-api-health.php)
 #   smoke         frische PostgreSQL 16, Einrichtung mit tools/oserp-setup.php, Start des
 #                 Backends mit dem gebauten Frontend, Rauchtest (ci/smoke.sh)
-#   docker-image  baut das Produktions-Image (docker/web/Dockerfile), ohne es zu starten
+#   docker-image  baut das Produktions-Image (docker/web/Dockerfile), ohne es zu starten;
+#                 Layer-Cache in GitHub Actions und als Registry-Cache auf GHCR
 #
 # Alles läuft auf GitHub-Runnern, lokal ist nichts zu installieren. Der Stand der
 # Prüfungen steht in docs/ci.md.
@@ -124,13 +125,32 @@ jobs:
     name: Docker-Image bauen
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
+      # Registry-Cache auf GHCR: kein 10-GB-Limit wie beim Actions-Cache, gilt für alle
+      # Branches. GHCR verlangt kleingeschriebene Namen.
+      - name: Cache-Referenz bestimmen
+        id: cache
+        run: echo "ref=ghcr.io/${GITHUB_REPOSITORY,,}-buildcache:web" >> "$GITHUB_OUTPUT"
+      # Pull Requests aus Forks haben nur ein lesendes Token: dort ohne Login und ohne Schreiben.
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v6
         with:
           context: .
           file: docker/web/Dockerfile
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: |
+            type=gha
+            type=registry,ref=${{ steps.cache.outputs.ref }}
+          cache-to: |
+            type=gha,mode=max
+            ${{ github.event_name != 'pull_request' && format('type=registry,ref={0},mode=max', steps.cache.outputs.ref) || '' }}
