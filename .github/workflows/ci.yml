@@ -36,17 +36,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
+      # Das Vite-Plugin api-health-check prüft beim Build auch backend/vendor/autoload.php
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+      - run: composer install --working-dir=backend --no-interaction --no-progress --prefer-dist
       - run: npm ci --no-audit --no-fund
       - run: npm run check:routes
       - run: npm run build
       - name: Build-Ergebnis prüfen
         run: test -f dist/index.html
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dist
           path: dist
@@ -58,8 +66,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -87,15 +95,15 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           tools: composer:v2
           coverage: none
       - run: composer install --working-dir=backend --no-interaction --no-progress --prefer-dist
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: dist
           path: dist
@@ -129,8 +137,8 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Registry-Cache auf GHCR: kein 10-GB-Limit wie beim Actions-Cache, gilt für alle
       # Branches. GHCR verlangt kleingeschriebene Namen.
       - name: Namen bestimmen
@@ -139,7 +147,7 @@ jobs:
           echo "ref=ghcr.io/${GITHUB_REPOSITORY,,}-buildcache:web" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/web" >> "$GITHUB_OUTPUT"
       # Image-Version = Git-Tag: v1.2.3 -> 1.2.3 (und 1.2, 1); sonst Branchname und Commit
-      - uses: docker/metadata-action@v5
+      - uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         id: meta
         with:
           images: ${{ steps.cache.outputs.image }}
@@ -148,14 +156,15 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=ref,event=branch
             type=sha
-      # Pull Requests aus Forks haben nur ein lesendes Token: dort ohne Login und ohne Schreiben.
-      - uses: docker/login-action@v3
+      # Pull Requests aus Forks haben nur ein lesendes Token: dort ohne Login. Den Registry-Cache
+      # schreiben nur der Branch local und Versions-Tags, damit kein Feature-Branch ihn vergiften kann.
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         if: github.event_name != 'pull_request'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: docker/web/Dockerfile
@@ -168,4 +177,4 @@ jobs:
             type=registry,ref=${{ steps.cache.outputs.ref }}
           cache-to: |
             type=gha,mode=max
-            ${{ github.event_name != 'pull_request' && format('type=registry,ref={0},mode=max', steps.cache.outputs.ref) || '' }}
+            ${{ (github.ref == 'refs/heads/local' || startsWith(github.ref, 'refs/tags/v')) && format('type=registry,ref={0},mode=max', steps.cache.outputs.ref) || '' }}
