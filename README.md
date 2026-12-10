@@ -1,5 +1,7 @@
 # OSERP (OpensourceERP)
 
+> **Inoffizieller Fork** von [Ciatronical/opensource-erp](https://github.com/Ciatronical/opensource-erp) mit eigenen Änderungen. Lizenz unverändert AGPL-3.0 oder später. Herkunft, Änderungen und offene Punkte: [FORK.md](FORK.md). Arbeitsweise: [docs/arbeitsweise.md](docs/arbeitsweise.md).
+
 **Das moderne Web-ERP** — gebaut mit dem Ziel, ERP endlich so bedienbar zu machen, wie man es von modernen Webanwendungen erwartet. Läuft eigenständig (Setup-Assistent legt Auth-Datenbank, Administrator und Firmen an — siehe `docs/features/benutzerverwaltung.md`) und bleibt 100% kompatibel mit bestehenden kivitendo-Datenbanken.
 
 **Konzept: UX First**
@@ -23,200 +25,50 @@
 
 ---
 
-## Features
+## Dokumentation
 
-### Kunden- & Lieferantenverwaltung (CRM)
+Einstieg: **[docs/README.md](docs/README.md)** mit allen Seiten, den Funktionen und dem Stand der Dokumentation.
 
-- Vollständige Stammdatenverwaltung mit beliebig vielen Kontakten, Rollen und Abteilungen
-- Mehrere Rechnungs- und Lieferadressen pro Kunde/Lieferant
-- Bankdaten, Zahlungsbedingungen, Kreditlimits
-- Umsatzstatistiken mit Diagrammen (Jahresvergleich, Trendanalyse)
-- Dublettenprüfung beim Anlegen neuer Kunden
-- USt-IdNr.-Validierung über VIES
-- PLZ-Lookup für automatische Ortsermittlung
-- Integrierter Dateimanager für Kundendokumente
-- Kundenspezifische Preisregeln und Preisgruppen
+| Thema | Seite |
+|---|---|
+| Aufbau und Ablauf eines API-Aufrufs | [docs/architektur.md](docs/architektur.md) |
+| Alle Funktionen im Überblick | [docs/features/alle-features.md](docs/features/alle-features.md) |
+| Installation auf einem Server | [install/README.md](install/README.md) |
+| Betrieb mit Docker | [docker/README.md](docker/README.md), [docker/SETUP_DEMO.md](docker/SETUP_DEMO.md) |
+| Konfiguration (`settings.ini`) | [docs/settings-ini.md](docs/settings-ini.md) |
+| Entwicklungsumgebung und Richtlinien | [dev/DEVELOPER.md](dev/DEVELOPER.md), [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Pipeline, Rauchtest, Docker-Image | [docs/ci.md](docs/ci.md) |
+| Arbeitsweise und Branch-Modell dieses Forks | [docs/arbeitsweise.md](docs/arbeitsweise.md) |
+| Drittkomponenten und ihre Lizenzen | [docs/drittkomponenten.md](docs/drittkomponenten.md) |
 
-### CRM-Dashboard
-
-Eine kompakte Übersichtsseite pro Kunde: Kontaktdaten, letzte Vorgänge, Umsatzhistorie, verknüpfte Dokumente — alles auf einen Blick.
-
-### Faktura (Belege)
-
-Alle Belegarten in einer einheitlichen, modernen Oberfläche:
-
-- Angebote → Aufträge → Rechnungen → Lieferscheine — mit Konvertierung zwischen den Belegarten
-- Gutschriften, Einkaufsanfragen, Bestellungen, Reklamationen
-- Live-Suche nach Kunden und Artikeln während der Eingabe
-- Automatische Positionsnummerierung und Steuerberechnung
-- Steuerzonen-Unterstützung
-- Entwürfe speichern und später weiterbearbeiten
-- PDF-Vorschau und -Export
-- Direkter Versand per E-Mail oder WhatsApp
-- Druckerauswahl mit Template-System
-- Beleghistorie und Statusverwaltung (offen/geschlossen)
-- Kompakt- und Vollansicht umschaltbar
-
-### Lager
-
-- Bestandsführung auf Lager-, Lagerplatz- und Chargenebene (kivitendo-kompatibel)
-- Ein Buchungsdialog für Einlagern, Auslagern und Umlagern — keine getrennten Masken
-- Scanner-Modus für Tablet und Handscanner: scannen, Menge, Enter, weiter
-- Geführte Inventur mit Blindzählung — der Buchbestand erscheint erst nach der Eingabe
-- Bewegungsjournal mit Rückgängig-Funktion innerhalb der konfigurierten Frist
-- Kennzahlen als Filter: Lagerwert, unter Meldebestand, Ladenhüter
-
-### Umsatzsteuer-Voranmeldung
-
-- Kennzahlen aus den tatsächlich gebuchten Vorfällen, nicht aus Stammdaten geschätzt
-- Soll- und Ist-Versteuerung; bei Ist-Versteuerung anteilige Verteilung von Teilzahlungen
-- Nachweis je Kennzahl bis zur einzelnen Buchung
-- Nicht zuordenbare Beträge werden ausgewiesen statt weggelassen
-- Plausibilitätsprüfungen, Abgabefrist mit Dauerfristverlängerung, Festschreiben, CSV-Export
-
-### Integrierter E-Mail-Client
-
-- IMAP-Posteingang direkt im ERP
-- E-Mail-Versand über SMTP
-- Ordnernavigation (Posteingang, Gesendet, Entwürfe, ...)
-- E-Mail-Suche und -Filterung
-- Automatische Zuordnung zu Kunden
-- E-Mail-Journal mit vollständiger Historie
-- Anhänge und Mehrfach-Konten-Unterstützung
-- Brevo (Sendinblue)-Integration für E-Mail-Templates
-
-### WhatsApp Business API
-
-- Vollständige Integration der Meta WhatsApp Business API
-- Nachrichten senden und empfangen — direkt aus der Kundenansicht
-- Chat-Verlauf und Konversationsübersicht
-- Dokumente, Standorte und Medien teilen
-- Eigene Nachrichtenvorlagen erstellen und zur Meta-Freigabe einreichen
-- Automatische Erinnerungen (z.B. Terminbenachrichtigungen)
-- Echtzeit-Updates über SSE (gesendet, zugestellt, gelesen)
-- Webhook-Integration für eingehende Nachrichten
-
-### Wiedervorlage-System
-
-Drei Ansichten — eine Datenbasis:
-
-- Kanban-Board mit Drag & Drop (Überfällig, Heute, Kommend)
-- Listenansicht mit Sortierung und Filterung
-- Kalenderansicht mit Monatsübersicht
-- Verknüpfung mit Kunden, Aufträgen, Rechnungen
-- Zuweisung an Mitarbeiter
-- Status-Tracking (erledigt/offen) mit Undo-Funktion
-- Dashboard-Widget für die Startseite
-
-### Kalender
-
-- Monats-, Wochen- und Tagesansicht (FullCalendar v6)
-- Termine erstellen, bearbeiten und per Drag & Drop verschieben
-- Farbkodierte Kategorien
-- Suchfunktion
-- Integration mit dem Wiedervorlage-System
-
-### Anrufliste & Telefonie
-
-- Anrufhistorie mit Suchfiltern, Richtung und Datumsbereich
-- Automatische Zuordnung zu Kunden
-- Click-to-Call-Integration mit Telefonanlagen
-- KI-gestützte Anruftranskription (Whisper API)
-- Automatische Zusammenfassung von Gesprächen (Claude API)
-- Ein-Klick-Auftragserstellung aus transkribierten Anrufen
-
-### Wiki / Wissensdatenbank
-
-- Internes Dokumentationssystem mit Rich-Text-Editor (Tiptap)
-- Kategoriebasierte Organisation
-- Versionierung mit Revisionshistorie und Wiederherstellung
-- Suchfunktion
-- SEO-freundliche Slug-URLs
-
-### Aufgabenverwaltung
-
-- Aufgaben erstellen und Mitarbeitern zuweisen
-- Status-Tracking auf dem Dashboard
-- Integration mit Pflichtenheften und Projekten
-
-### Globale Suche
-
-- Modulübergreifende Suche: Kunden, Lieferanten, Kontakte, Artikel, Belege
-- Erweiterte Filterung pro Belegart
-- SQL-Query-Builder für Power-User
-- Gespeicherte Suchabfragen
-
-### Artikelverwaltung
-
-- Artikel-Stammdaten mit Kategorien
-- Preishistorie und kundenspezifische Preise
-- Benutzerdefinierte Variablen und Attribute
-
-### Wall-Display / Digital Signage
-
-- Großbildschirm-Modus für Werkstatt oder Empfang
-- Zwei Modi: Kalenderanzeige oder Belegansicht für Kundenpräsentationen
-- Echtzeit-Aktualisierung über SSE
-- Vollbild-Darstellung
-
-### Nummernkreise
-
-Zwei Typen, sauber getrennt:
-
-- **Geschützt (rechtssicher):** Rechnungen, Aufträge, Angebote, Lieferscheine — atomar, lückenlos, nur aufsteigend
-- **Frei:** Kunden-, Lieferanten-, Artikelnummern — mit Kollisionserkennung, manuell setzbar
-
-### Firmenfähigkeit (Multi-Tenant)
-
-- Mehrere Firmen mit getrennten Datenbanken
-- Firmenwechsel im laufenden Betrieb
-- Firmenspezifische Konfiguration
-
-### Konfiguration
-
-- Umfangreiche Firmenkonfiguration (238+ Einstellungsfelder)
-- Bankkonten, Buchungsgruppen, Steuerzonen, Steuereinstellungen
-- DATEV-Integration
-- Lagerverwaltung und Inventur
-- Feature-Toggles zum Aktivieren/Deaktivieren von Modulen
-- Feldsuche über alle Konfigurationstabs
-
-### Benutzer & Rechte
-
-- Rollenbasierte Zugriffskontrolle
-- Berechtigungen pro Belegart (Rechnungen, Aufträge, Angebote, ...)
-- Benutzerspezifische Einstellungen
-- Gruppenverwaltung
-
-### Mehrsprachigkeit
-
-21 Sprachen: Deutsch, Englisch, Polnisch, Ukrainisch, Russisch, Französisch, Niederländisch, Dänisch, Norwegisch, Schwedisch, Estnisch, Lettisch, Litauisch, Spanisch, Italienisch, Portugiesisch, Tschechisch, Rumänisch, Türkisch, Finnisch, Chinesisch
-
-- Vollständige Übersetzung aller Module über vue-i18n
-- Datums- und Zahlenformatierung je Sprache
-
-### Echtzeit-Benachrichtigungen
-
-- Live-Updates über Server-Sent Events (SSE)
-- Neue E-Mails, WhatsApp-Nachrichten, Wiedervorlagen und Kalendereinträge erscheinen sofort
-- InfoBar mit Echtzeit-Zählern
-- Automatische Reconnection bei Verbindungsabbruch
-
-### Developer-Tools (für Administratoren)
-
-- Integrierter API-Tester mit Testdaten
-- SQL-Abfrage-Tool
-- Datenbank-Backup & -Restore
-- Schema-Verwaltung und Migrations-System
-- Ticket-System mit Kanban-Board
-
-### Datenschutz
-
-- DSGVO-konforme Datenschutzerklärung
-- Datenlöschungsanträge direkt im System
-- Öffentlich zugängliche Rechtstexte ohne Login
+Die Referenz zur Backend-API und zum Frontend wird aus den Kommentaren im Quelltext erzeugt. Sie entsteht bei jedem Versions-Tag in der Pipeline (Artefakt `docs-<Tag>` des Workflows "Dokumentation") und lokal mit `node tools/gen-docs.mjs --referenz`.
 
 ---
+
+## Funktionen im Überblick
+
+Jede Zeile führt zur ausführlichen Beschreibung.
+
+| Bereich | Inhalt |
+|---|---|
+| [Kunden und Lieferanten (CRM)](docs/features/crm.md) | Stammdaten, Kontakte, mehrere Adressen, Dublettenprüfung, USt-IdNr.-Prüfung über VIES, Preisgruppen, Dateimanager, Kunden-Dashboard |
+| [Faktura](docs/features/faktura.md) | Angebot, Auftrag, Rechnung, Lieferschein, Gutschrift, Bestellung; Konvertierung zwischen Belegarten, PDF, Versand per E-Mail oder WhatsApp, Entwürfe |
+| [Wiederkehrende Rechnungen](docs/features/wiederkehrende-rechnungen.md) | Rechnungen nach Zeitplan erzeugen |
+| [Lager und Inventur](docs/features/lager.md) | Bestand je Lager, Lagerplatz und Charge, ein Buchungsdialog, Scanner-Modus, Inventur mit Blindzählung, Bewegungsjournal |
+| [Umsatzsteuer-Voranmeldung](docs/features/ustva.md) | Kennzahlen aus gebuchten Vorfällen, Soll- und Ist-Versteuerung, Nachweis je Kennzahl, Festschreiben, CSV-Export |
+| [Buchhaltung](docs/features/buchhaltung.md) | Eingangsrechnungen, Buchungen, Offene Posten, Mahnwesen, Kontenrahmen, DATEV-Export |
+| [Banking](docs/features/banking.md) | Bankanbindung per FinTS, Umsätze, SEPA-Überweisungen und Lastschriften, Abgleich |
+| [E-Mail](docs/features/email.md) | IMAP-Posteingang, Versand über SMTP, Zuordnung zu Kunden, Journal, mehrere Konten |
+| [WhatsApp Business](docs/features/whatsapp.md) | Nachrichten senden und empfangen, Vorlagen, Erinnerungen, Echtzeit-Status |
+| [Telefonie](docs/features/telefonie-crmti.md) | Anrufliste, Zuordnung zu Kunden, Click-to-Call, Transkription und Zusammenfassung von Gesprächen |
+| [Kalender](docs/features/kalender.md) | Monats-, Wochen- und Tagesansicht, Termine per Drag and Drop, Kategorien |
+| [Wiki](docs/features/wiki.md) | Wissensdatenbank mit Rich-Text-Editor, Kategorien, Versionierung |
+| [Benutzer und Rechte](docs/features/benutzerverwaltung.md) | Rollen, Rechte je Belegart, Gruppen, Benutzereinstellungen |
+| [System und Konfiguration](docs/features/system.md) | Firmenkonfiguration, Mehrere Firmen mit getrennten Datenbanken, Nummernkreise, Feature-Schalter, Entwickler-Werkzeuge |
+
+Weitere Bereiche (Shop, Kfz-Werkstatt, Kamera, Kennzeichenerkennung, Kleinanzeigen und mehr) stehen im [Funktionsindex](docs/features/index.md).
+
+Querschnitt: 21 Sprachen über vue-i18n, Echtzeit-Benachrichtigungen über Server-Sent Events, Datenschutz-Funktionen (Datenschutzerklärung, Löschanträge).
 
 ## Architektur-Philosophie
 
@@ -246,159 +98,37 @@ Zwei Typen, sauber getrennt:
 
 ---
 
-## Installation ohne Docker
+## Schnellstart
 
-**Empfohlen für eine frische Maschine:** `./install/install.sh` richtet den kompletten
-Stack ein (Pakete, PHP-FPM, Build, Apache, Dienste); danach legt der Setup-Assistent im
-Browser Datenbank, Administrator und erste Firma an. Details: [install/README.md](install/README.md).
-Die folgenden Einzelschritte beschreiben den manuellen Weg.
+Die vollständigen Anleitungen stehen in [install/README.md](install/README.md) (Server) und [docker/README.md](docker/README.md) (Docker).
 
-### 1. Voraussetzungen installieren
+**Frische Maschine:** `./install/install.sh` richtet den kompletten Stack ein (Pakete, PHP-FPM, Build, Apache, Dienste). Danach legt der Setup-Assistent im Browser Datenbank, Administrator und erste Firma an. Alle Schlüssel der erzeugten `settings.ini`: [docs/settings-ini.md](docs/settings-ini.md).
 
-```bash
-sudo apt update && sudo apt upgrade -y
+**Entwicklung:** `./scripts/dev.sh` startet den Entwicklungsserver auf http://localhost:5173 (Voraussetzungen: PHP 8, Composer, PostgreSQL 16, Node.js 26).
 
-sudo apt install -y \
-  git curl \
-  php php-cli php-pgsql php-mbstring php-xml php-curl php-ssh2 php-zip php-gd \
-  composer \
-  postgresql postgresql-contrib qrencode \
-  gnome-terminal
-
-# Node.js 26 via nvm (Vite 8 braucht mindestens Node 20.19)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
-source ~/.bashrc
-nvm install 26
-nvm alias default 26
-```
-
-### 2. Repository klonen
+**Docker:**
 
 ```bash
-git clone https://github.com/Ciatronical/opensource-erp.git
-cd opensource-erp
+cp docker/.env.example docker/.env     # mindestens POSTGRES_PASSWORD setzen
+./scripts/docker.sh up-db              # Datenbank-Container; Datenbanken einrichten, siehe docker/SETUP_DEMO.md
+./scripts/docker.sh up-web             # Web-Container, erreichbar unter http://localhost:8080
 ```
 
-### 3. Starten
+SSL mit Let's Encrypt: `DOMAIN` und `CERTBOT_EMAIL` in `docker/.env` setzen, der Web-Container holt die Zertifikate selbst (Einzelheiten in [docker/README.md](docker/README.md)).
 
-**Development:**
-
-```bash
-./scripts/dev.sh
-```
-
-Läuft auf **http://localhost:5173**
-
-**Production:**
-
-```bash
-# Apache konfigurieren
-sudo cp install/apacheOpensourceErp.conf /etc/apache2/sites-available/
-sudo a2enmod rewrite proxy_fcgi setenvif
-sudo a2ensite apacheOpensourceErp
-sudo systemctl restart apache2
-
-# Build & Deploy
-./scripts/built.sh
-```
-
-Läuft auf **http://localhost**
-
-**SSE-Server (Echtzeit-Benachrichtigungen):**
-
-Der SSE-Server muss einmalig mit pm2 eingerichtet werden, damit er beim Systemstart automatisch startet:
-
-```bash
-# pm2 installieren (falls noch nicht vorhanden)
-npm install -g pm2
-
-# SSE-Server registrieren und starten
-pm2 start backend/sse/sse-server.js --name oserp-sse --cwd backend/sse
-
-# Konfiguration speichern (überlebt Reboots)
-pm2 save
-
-# pm2 als systemd-Dienst einrichten (einmalig, mit sudo)
-sudo env PATH=$PATH:/usr/bin $(which pm2) startup systemd -u $USER --hp $HOME
-```
-
-Danach startet der SSE-Server automatisch beim Systemstart. Status prüfen: `pm2 status`
-
-### 4. Setup
-
-Beim ersten Aufruf im Browser wird automatisch der Setup-Wizard gestartet.
-Dort werden die Datenbank-Zugangsdaten eingegeben und eine `settings.ini` angelegt.
-
-Alle Abschnitte und Schlüssel dieser Datei: [docs/settings-ini.md](docs/settings-ini.md).
-
----
-
-## Installation mit Docker
-
-### 1. Voraussetzungen
-
-- [Docker](https://docs.docker.com/engine/install/) und [Docker Compose](https://docs.docker.com/compose/install/)
-
-### 2. Repository klonen
-
-```bash
-git clone https://github.com/Ciatronical/opensource-erp.git
-cd opensource-erp
-```
-
-### 3. Konfiguration
-
-```bash
-cp docker/.env.example docker/.env
-nano docker/.env
-```
-
-Wichtige Werte in `docker/.env`:
-
-| Variable | Beschreibung | Standard |
-|---|---|---|
-| `DOMAIN` | Domain für SSL-Zertifikat | `erp.example.com` |
-| `POSTGRES_PASSWORD` | Datenbank-Passwort | *muss gesetzt werden* |
-| `WEB_HTTP_PORT` | HTTP-Port | `8080` |
-| `WEB_HTTPS_PORT` | HTTPS-Port | `8443` |
-
-### 4. Starten
-
-```bash
-# DB-Container starten und Datenbanken manuell einrichten
-./scripts/docker.sh up-db
-
-# Web-Container starten
-./scripts/docker.sh up-web
-```
-
-Details zur DB-Einrichtung: siehe `docker/SETUP_DEMO.md`
-
-Die Anwendung läuft auf **http://localhost:8080**
-
-### SSL aktivieren
-
-Für Let's Encrypt SSL-Zertifikate `DOMAIN` und `CERTBOT_EMAIL` in `docker/.env` setzen. Der Web-Container holt die Zertifikate automatisch.
+**Docker-Image dieses Forks:** Zu jedem Versions-Tag `vX.Y.Z` baut die Pipeline ein Image `ghcr.io/franselbaer/opensource-erp/web:X.Y.Z` (siehe [docs/ci.md](docs/ci.md)).
 
 ---
 
 ## Troubleshooting
 
-**Port bereits belegt?**
-```bash
-sudo lsof -i :5173
-sudo lsof -i :8000
-```
+**Port belegt?** `sudo lsof -i :5173`
 
-**Datenbank-Verbindung fehlgeschlagen?**
-- Zugangsdaten in `backend/config/settings.ini` prüfen
-- PostgreSQL läuft? `sudo systemctl status postgresql`
+**Datenbank-Verbindung fehlgeschlagen?** Zugangsdaten in `backend/config/settings.ini` prüfen, läuft PostgreSQL? (`sudo systemctl status postgresql`)
 
-**Docker-Logs prüfen:**
-```bash
-./scripts/docker.sh logs web
-./scripts/docker.sh logs db
-```
+**Docker-Logs:** `./scripts/docker.sh logs web` und `./scripts/docker.sh logs db`
+
+Weitere Fälle (Zertifikate, Port-Konflikte, Neuanfang): Abschnitt "Troubleshooting" in [docker/README.md](docker/README.md).
 
 ---
 
